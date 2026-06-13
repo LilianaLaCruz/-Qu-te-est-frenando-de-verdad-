@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué te está frenando de verdad? — Liliana La Cruz</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; color: #1a1a1a; min-height: 100vh; }
+.quiz-wrap { max-width: 600px; margin: 0 auto; padding: 3rem 1.5rem; }
+.screen { display: none; }
+.screen.active { display: block; }
+.quiz-title { font-size: 24px; font-weight: 500; color: #1a1a1a; margin-bottom: 1.5rem; line-height: 1.4; }
+.intro-body { font-size: 16px; color: #555; line-height: 1.75; margin-bottom: 0.85rem; }
+.intro-meta { font-size: 14px; color: #999; margin-bottom: 2rem; }
+.btn-primary { display: inline-block; padding: 13px 30px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; font-weight: 500; color: #1a1a1a; background: transparent; cursor: pointer; transition: background 0.15s; }
+.btn-primary:hover { background: #f5f5f5; }
+.progress-bar { height: 3px; background: #eee; border-radius: 2px; margin-bottom: 2rem; }
+.progress-fill { height: 100%; background: #888; border-radius: 2px; transition: width 0.3s; }
+.q-count { font-size: 13px; color: #aaa; margin-bottom: 0.5rem; }
+.q-text { font-size: 17px; color: #1a1a1a; line-height: 1.55; margin-bottom: 1.75rem; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn { padding: 14px 18px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 15px; color: #1a1a1a; background: #fff; cursor: pointer; text-align: left; transition: all 0.15s; }
+.opt-btn:hover { border-color: #bbb; background: #f9f9f9; }
+.opt-btn.selected { border-color: #888; background: #f5f5f5; }
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; }
+.btn-back { font-size: 14px; color: #aaa; background: none; border: none; cursor: pointer; padding: 0; }
+.btn-back:hover { color: #666; }
+.btn-next { padding: 11px 26px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1a1a1a; background: transparent; cursor: pointer; transition: background 0.15s; }
+.btn-next:hover { background: #f5f5f5; }
+.btn-next:disabled { opacity: 0.35; cursor: default; }
+.result-intro { font-size: 16px; color: #555; line-height: 1.75; margin-bottom: 2rem; }
+.enemy-card { border: 1px solid #e8e8e8; border-radius: 12px; padding: 1.4rem 1.6rem; margin-bottom: 1.25rem; }
+.enemy-title { font-size: 16px; font-weight: 500; color: #1a1a1a; margin-bottom: 1rem; }
+.enemy-body { font-size: 15px; color: #555; line-height: 1.75; }
+.confession { font-size: 14px; color: #999; line-height: 1.65; margin: 0.75rem 0; font-style: italic; }
+.aliado { font-size: 15px; color: #555; line-height: 1.75; margin-top: 0.75rem; }
+.divider { height: 1px; background: #f0f0f0; margin: 1rem 0; }
+.guide-block { border: 1px solid #e8e8e8; border-radius: 12px; padding: 1.4rem 1.6rem; margin-top: 2rem; }
+.guide-block p { font-size: 15px; color: #555; line-height: 1.75; margin-bottom: 0.75rem; }
+.guide-block p:last-child { margin-bottom: 0; }
+.guide-block em { font-style: italic; color: #1a1a1a; }
+.guide-link { display: inline-block; margin-top: 1rem; padding: 12px 26px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1a1a1a; text-decoration: none; transition: background 0.15s; }
+.guide-link:hover { background: #f5f5f5; }
+</style>
+</head>
+<body>
+<div class="quiz-wrap">
+
+  <div class="screen active" id="screen-intro">
+    <p class="quiz-title">¿Qué te está frenando de verdad?</p>
+    <p class="intro-body">Ya viste los videos. Ya leíste los artículos. Y tal vez te dijiste "esto es procrastinación" o que "puede ser parálisis por análisis."</p>
+    <p class="intro-body">Y aun así, sigues sin poder empezar.</p>
+    <p class="intro-body">No es falta de disciplina o de voluntad. Hay algo más específico que te detiene justo cuando quieres arrancar.</p>
+    <p class="intro-body" style="margin-bottom: 1.5rem;">Este quiz no te da otro diagnóstico. Te muestra qué forma de ser específica te está frenando, para que esta vez puedas hacer algo con eso.</p>
+    <p class="intro-meta">Menos de 3 minutos.</p>
+    <button class="btn-primary" onclick="startQuiz()">Quiero saber qué me frena</button>
+  </div>
+
+  <div class="screen" id="screen-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <p class="q-count" id="q-count"></p>
+    <p class="q-text" id="q-text"></p>
+    <div class="options" id="options"></div>
+    <div class="nav-row">
+      <button class="btn-back" id="btn-back" onclick="goBack()">← Anterior</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()" disabled>Siguiente</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-result">
+    <div id="result-content"></div>
+  </div>
+
+</div>
+<script>
+const questions = [
+  { text: "Dices que no tienes tiempo para ti, pero encuentras rato para el scroll, la serie o enviar una larga nota de voz.", enemy: 0 },
+  { text: "Cuando algo requiere tiempo para ti, siempre aparece algo \"más urgente\" que atender primero.", enemy: 0 },
+  { text: "Ves a alguien logrando lo que tú quieres y por dentro piensas: \"ojalá yo pudiera, pero a mí no me sale así.\"", enemy: 1 },
+  { text: "Hay cosas que te gustaría intentar pero sientes que eso es para otro tipo de gente, no para ti.", enemy: 1 },
+  { text: "Antes de empezar algo necesitas preparar el café, ordenar el escritorio, tener todo listo... y cuando terminas ya se te quitaron las ganas.", enemy: 2 },
+  { text: "No comienzas hasta tener todo resuelto, el plan perfecto y el momento ideal — y ese momento nunca llega.", enemy: 2 },
+  { text: "Te sientes agotada sin haber hecho nada y no entiendes por qué.", enemy: 3 },
+  { text: "Puedes pasar el día entero sin notar cómo está tu cuerpo hasta que te duele algo o caes rendida en la cama.", enemy: 3 },
+  { text: "Hay algo que llevas días evitando — una llamada, una conversación, una tarea — y en vez de ir hacia eso, limpias, scrolleas o preparas otro café.", enemy: 4 },
+  { text: "Cuando alguien te pregunta cómo estás, dices \"bien\" automáticamente aunque por dentro sepas que no es del todo cierto.", enemy: 4 },
+  { text: "Has probado listas, apps, agendas nuevas y retos de 21 días, pero al final siempre vuelves a lo mismo.", enemy: 5 },
+  { text: "Empiezas métodos nuevos con toda la ilusión y al tercer día ya volviste a lo de antes.", enemy: 5 },
+  { text: "Antes de escuchar a alguien, ya estás evaluando si tiene la experiencia para enseñarte algo.", enemy: 6 },
+  { text: "Cuando alguien te da un consejo, tu primer impulso es pensar por qué eso no aplica a tu caso.", enemy: 6 },
+  { text: "Guardas reels, lees artículos, escuchas podcasts y sientes que ya entendiste — pero tu vida sigue igual.", enemy: 7 },
+  { text: "Cuando alguien te explica algo nuevo, piensas \"eso ya lo sé\" — pero nunca lo has puesto en práctica.", enemy: 7 }
+];
+
+const enemies = [
+  {
+    title: '"No tengo tiempo para esto, resúmelo"',
+    body: "Dices que no tienes tiempo. Que estás full. Pero en algún momento del día encuentras tiempo para otras cosas — el scroll, la serie, enviar una larga nota de voz. El tiempo no es el problema. El problema es que todavía no te has puesto en la lista de prioridades. Y a veces, debajo de eso, hay algo más silencioso: la incomodidad de aprender con alguien, de no saber delante de otra persona, de necesitar ayuda.",
+    confession: "(Confesión: \"no tengo tiempo\" casi siempre significa \"todavía no me he dado permiso.\")",
+    aliado: "Tu aliado es darte el valor que le das a todo lo demás. No necesitas un hueco grande en la agenda. ¿Qué pasaría si le dedicara diez minutos hoy? La curiosidad no necesita mucho espacio para instalarse."
+  },
+  {
+    title: '"Esto no es para gente como yo"',
+    body: "Lo has pensado. Quizás no con esas palabras exactas, pero sí con esa sensación. Ves a alguien hacer algo que tú quieres hacer y en algún lugar adentro dices: ojalá pudiera hacer lo que ella hace, pero yo no soy así. Y la verdad es que no es que no quieras. Es que llevas tanto tiempo creyéndote esa historia que ya ni la cuestionas. Se siente como autoconocimiento pero en realidad es un juicio muy viejo haciéndose pasar por verdad.",
+    confession: "(Confesión: esa decisión de que no puedes — ¿cuándo la tomaste exactamente? Porque probablemente fue hace mucho, y tú ya no eres la misma.)",
+    aliado: "Tu aliado es la duda. No para tirarte abajo lo que crees, sino para preguntarte una sola vez: ¿esto que pienso de mí es un hecho... o es una historia que lleva mucho tiempo sin cuestionarse?"
+  },
+  {
+    title: '"Necesito tener TODO claro antes de empezar"',
+    body: "No comienzas porque primero necesitas tener todo resuelto, el plan perfecto y todas las garantías. Y mientras tanto, el desgaste de coordinarlo todo te come antes de empezar. Es control. Es perfeccionismo. Y debajo de todo eso, una vocecita que dice: si no lo hago bien, mejor no lo hago.",
+    confession: "(Confesión: querer tenerlo todo claro antes de empezar muchas veces es querer saltarse la parte incómoda de no saber.)",
+    aliado: "Tu aliado es la confianza en el proceso. No necesitas ver el final para dar el primer paso. Solo necesitas saber que puedes ir resolviendo sobre la marcha, y que empezar con el 1% ya es infinitamente más que quedarte esperando el momento ideal."
+  },
+  {
+    title: '"Mi cuerpo ha salido del chat"',
+    body: "Aprender no es solo cosa del cerebro. El cuerpo no es el recipiente del aprendizaje — es el que finalmente lo ejecuta. Y sin embargo, muchas veces vivimos de cuello para arriba, mientras el cuerpo aguanta, avisa, y nadie lo escucha. Si dices que aprendiste a manejar, es tu cuerpo entero el que tiene que demostrarlo.",
+    confession: "(Confesión: a veces quieres, tienes las ganas, el plan está claro — pero el cuerpo no te acompaña. Y eso merece atención, no látigo.)",
+    aliado: "Tu aliado es reconocerle al cuerpo el lugar que ya tiene. No pedir permiso para escucharlo — simplemente dejar de ignorarlo. Hoy, antes de comenzar, pregúntate: ¿cómo está tu cuerpo?"
+  },
+  {
+    title: '"Ignoro lo que siento y sigo como si nada"',
+    body: "Hay una llamada que llevas días sin hacer. Un proyecto que no arranca. Una conversación que pesa. Y en vez de ir hacia eso, limpias, scrolleas, preparas otro café. Hay una emoción que no fue escuchada y que está frenando el movimiento. Porque las emociones son impulso — son lo que nos predispone a actuar o a quedarnos quietas. Y durante mucho tiempo se nos enseñó que lo importante era pensar, razonar, controlar. Como si sentir fuera algo incómodo que había que dominar.",
+    confession: "(Confesión: a veces lo que llamas distracción es una emoción esperando que le hagas caso.)",
+    aliado: "Tu aliado es la emoción misma. Solo nombrar lo que sientes ya cambia algo. Una emoción escuchada se mueve. Una ignorada, bloquea."
+  },
+  {
+    title: '"Sigo haciendo lo mismo porque siempre he sido así"',
+    body: "Buscas métodos nuevos, escuchas consejos, empiezas cosas distintas. Pero al final, sin darte cuenta, terminas haciendo lo de siempre. Con otro nombre, con otra forma — pero lo mismo. Es que para aprender algo nuevo, a veces hay que soltar algo viejo primero. Y soltar lo que ya sabes, aunque ya no te sirva, da vértigo. Porque lo conocido, aunque incómodo, se siente seguro.",
+    confession: "(Confesión: a veces la taza está tan llena de lo que ya aprendiste que no queda espacio para nada nuevo.)",
+    aliado: "Tu aliado es la incertidumbre — como prueba de que esta vez sí estás yendo a otro lugar. ¿Qué estás dispuesta a soltar para que quepa algo distinto?"
+  },
+  {
+    title: '"Creo que nadie tiene nada que enseñarme"',
+    body: "No lo dices en voz alta. Pero está ahí. En el escepticismo antes de empezar. En el \"¿y quién es esta?\" En la lista interna de requisitos que alguien tiene que cumplir — edad, experiencia, título — para que le des el beneficio de tu atención. Y mientras evalúas si esa persona merece enseñarte, la posibilidad de aprender algo ya se cerró.",
+    confession: "(Confesión: el aprendizaje más incómodo suele llegar de donde menos lo esperabas.)",
+    aliado: "Tu aliado es la apertura. No tienes que confiar en todo el mundo ni en cualquiera. Solo preguntarte una vez, antes de abandonar: ¿y si hay algo aquí para mí, y lo estoy dejando fuera por estar tan segura de lo que ya sé?"
+  },
+  {
+    title: '"Consumo mucha información y con eso creo que ya aprendí"',
+    body: "Lees, investigas, guardas, entiendes. Todo tiene sentido en tu cabeza. Pero cuando llega el momento de actuar, la vida sigue igual que antes. Porque saber no es lo mismo que poder. El aprendizaje ocurre cuando algo cambia en cómo actúas, no solo en cómo piensas.",
+    confession: "(Confesión: a veces acumular información es otra forma de estar lista en teoría — sin tener que empezar todavía.)",
+    aliado: "Tu aliado es la práctica, aunque sea pequeña. Una sola cosa aplicada vale más que cien cosas entendidas. ¿Qué sabes hoy que todavía no has puesto en movimiento?"
+  }
+];
+
+let current = 0;
+let answers = new Array(16).fill(null);
+
+function startQuiz() {
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-count').textContent = 'Pregunta ' + (current + 1) + ' de 16';
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('progress').style.width = (((current + 1) / 16) * 100) + '%';
+  const opts = document.getElementById('options');
+  const labels = ['No me identifico', 'Me pasa a veces', 'Esto soy yo'];
+  opts.innerHTML = labels.map(function(l, i) {
+    return '<button class="opt-btn ' + (answers[current] === i ? 'selected' : '') + '" onclick="selectAnswer(' + i + ')">' + l + '</button>';
+  }).join('');
+  document.getElementById('btn-next').disabled = answers[current] === null;
+  document.getElementById('btn-back').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = current === 15 ? 'Ver mis resultados' : 'Siguiente';
+}
+
+function selectAnswer(val) {
+  answers[current] = val;
+  var btns = document.querySelectorAll('.opt-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('selected', i === val);
+  }
+  document.getElementById('btn-next').disabled = false;
+}
+
+function goNext() {
+  if (answers[current] === null) return;
+  if (current === 15) { showResults(); return; }
+  current++;
+  renderQuestion();
+}
+
+function goBack() {
+  if (current === 0) return;
+  current--;
+  renderQuestion();
+}
+
+function showResults() {
+  var scores = new Array(8).fill(0);
+  for (var i = 0; i < answers.length; i++) {
+    if (answers[i] !== null) scores[questions[i].enemy] += answers[i];
+  }
+  var maxScore = Math.max.apply(null, scores);
+  var threshold = Math.max(2, maxScore - 1);
+  var topEnemies = [];
+  for (var i = 0; i < scores.length; i++) {
+    if (scores[i] >= threshold) topEnemies.push({ score: scores[i], i: i });
+  }
+  topEnemies.sort(function(a, b) { return b.score - a.score; });
+  topEnemies = topEnemies.slice(0, 3);
+
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-result').classList.add('active');
+
+  var count = topEnemies.length;
+  var intro = count === 1
+    ? "Aquí está lo que encontramos. Hay una forma de ser que aparece con más fuerza que las demás y que puede estar frenándote justo cuando quieres empezar."
+    : "Aquí está lo que encontramos. Hay " + (count === 2 ? "dos formas de ser" : "tres formas de ser") + " que aparecen con fuerza y que pueden estar frenándote justo cuando quieres empezar.";
+
+  var cards = topEnemies.map(function(item) {
+    var e = enemies[item.i];
+    return '<div class="enemy-card"><p class="enemy-title">' + e.title + '</p><div class="enemy-body"><p>' + e.body + '</p><p class="confession">' + e.confession + '</p><div class="divider"></div><p class="aliado">' + e.aliado + '</p></div></div>';
+  }).join('');
+
+  var guide = '<div class="guide-block"><p>Ya sabes qué te frena. Y reconocerlo no es poco — es exactamente el primer paso.</p><p>Lo que sigue es decidir qué haces con eso.</p><p>Si estás lista para pasar del reconocimiento a la acción — sin apurarte, sin exigirte más de lo que ya te exiges — tengo algo concreto para ti.</p><p><em>Qué hacer cuando sabes lo que tienes que hacer pero no puedes empezar</em> es una guía práctica que te acompaña justo en ese momento en que ya sabes pero todavía no puedes.</p><a class="guide-link" href="https://beacons.ai/lilianalacruz" target="_blank">Quiero la guía</a></div>';
+
+  document.getElementById('result-content').innerHTML = '<p class="result-intro">' + intro + '</p>' + cards + guide;
+}
+</script>
+</body>
+</html>
